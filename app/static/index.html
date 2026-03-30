@@ -1,0 +1,559 @@
+﻿<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inventario / Ingreso de Productos</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <p class="eyebrow">MVP</p>
+          <h1>Inventario</h1>
+          <p class="sidebar-copy">Ingreso de Productos</p>
+        </div>
+
+        <nav class="sidebar-nav">
+          <details class="nav-group" open>
+            <summary>Configuración</summary>
+            <a href="#/config/unidades" data-route="#/config/unidades">Unidades</a>
+            <a href="#/config/presentaciones" data-route="#/config/presentaciones">Presentaciones</a>
+            <a href="#/config/familias" data-route="#/config/familias">Familias</a>
+          </details>
+
+          <a class="nav-link" href="#/productos" data-route="#/productos">Productos</a>
+          <a class="nav-link" href="#/inventario" data-route="#/inventario">Inventario</a>
+        </nav>
+      </aside>
+
+      <main class="content">
+        <header class="page-header">
+          <div>
+            <p id="page-eyebrow" class="eyebrow">Configuración</p>
+            <h2 id="page-title">Unidades</h2>
+            <p id="page-description" class="page-description"></p>
+          </div>
+          <div id="global-message" class="message hidden"></div>
+        </header>
+
+        <section id="view-config-unidades" class="view hidden">
+          <div class="units-layout">
+            <div class="units-column units-analysis-column">
+              <article class="card units-secondary-card">
+                <div class="section-heading">
+                  <div>
+                    <h3>Convertidor de unidades</h3>
+                    <p class="section-copy">Ingresa un valor, selecciona la unidad de origen y la unidad destino para ver la conversión automática.</p>
+                  </div>
+                </div>
+
+                <div class="conversion-viewer-head">
+                  <label class="conversion-field">
+                    <span>Valor</span>
+                    <input id="conversion-quantity" type="number" min="0" step="0.0001" value="1" />
+                  </label>
+                  <label class="conversion-field">
+                    <span>Unidad origen</span>
+                    <select id="conversion-from-unit"></select>
+                  </label>
+                  <span class="conversion-arrow" aria-hidden="true">→</span>
+                  <label class="conversion-field">
+                    <span>Resultado</span>
+                    <input id="conversion-result" readonly />
+                  </label>
+                  <label class="conversion-field">
+                    <span>Unidad destino</span>
+                    <select id="conversion-to-unit"></select>
+                  </label>
+                </div>
+              </article>
+
+              <article class="card units-relations-card">
+                <div class="section-heading">
+                  <div>
+                    <h3>Relaciones directas</h3>
+                    <p class="section-copy">Consulta y administra las equivalencias directas entre unidades del mismo tipo.</p>
+                  </div>
+                </div>
+                <form id="conversion-form" class="form conversion-matrix-form">
+                  <label>
+                    Desde
+                    <select name="from_unit_id" id="conversion-form-from" required></select>
+                  </label>
+                  <label>
+                    Hacia
+                    <select name="to_unit_id" id="conversion-form-to" required></select>
+                  </label>
+                  <label>
+                    Factor
+                    <input name="factor" type="number" min="0.0001" step="0.0001" required />
+                  </label>
+                  <button type="submit" class="matrix-submit">Guardar relación</button>
+                </form>
+                <div class="collapsible-block">
+                  <button
+                    type="button"
+                    id="conversions-toggle"
+                    class="collapsible-trigger"
+                    aria-expanded="false"
+                  >
+                    <span>Ver historial / relaciones usadas</span>
+                    <span class="chevron" aria-hidden="true">▾</span>
+                  </button>
+                  <div id="conversions-panel" class="collapsible-panel hidden">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Desde</th>
+                          <th>Hacia</th>
+                          <th>Factor</th>
+                          <th>Acción</th>
+                        </tr>
+                      </thead>
+                      <tbody id="conversions-body"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <div class="units-column units-configuration-column">
+              <article class="card units-primary-card">
+                <div class="section-heading">
+                  <div>
+                    <h3>Crear unidad</h3>
+                    <p class="section-copy">Registra nuevas unidades con la información mínima y abre las opciones avanzadas solo cuando hagan falta.</p>
+                  </div>
+                </div>
+                <form id="unit-form" class="form grid-form">
+                  <div class="system-bases-card span-2">
+                    <strong>Categorías base del sistema</strong>
+                    <span>Masa = Gramo (g)</span>
+                    <span>Volumen = Mililitro (mL)</span>
+                    <span>Unidad = Unidad (und)</span>
+                  </div>
+                  <label>
+                    <span class="label-row">
+                      <span>Nombre</span>
+                      <span class="hint-trigger" tabindex="0">i
+                        <span class="hint-popover">Nombre de la unidad. Ej: Kilogramo, gramo, taza, docena.</span>
+                      </span>
+                    </span>
+                    <input name="name" placeholder="Kilogramo" required />
+                  </label>
+                  <label>
+                    <span class="label-row">
+                      <span>Símbolo</span>
+                      <span class="hint-trigger" tabindex="0">i
+                        <span class="hint-popover">Abreviatura corta. Ej: Kg, g, mL, L, und, dz.</span>
+                      </span>
+                    </span>
+                    <input name="symbol" placeholder="Kg" required />
+                  </label>
+                  <label>
+                    <span class="label-row">
+                      <span>Categoría del sistema</span>
+                      <span class="hint-trigger" tabindex="0">i
+                        <span class="hint-popover">Las categorías y sus unidades base son fijas en el sistema: Masa = Gramo (g), Volumen = Mililitro (mL) y Unidad = Unidad (und).</span>
+                      </span>
+                    </span>
+                    <select name="category_id" id="unit-category" required></select>
+                  </label>
+                  <input type="hidden" name="is_base" id="unit-is-base" value="false" />
+                  <label class="span-2">
+                    <span class="label-row">
+                      <span>Factor de conversión a base</span>
+                      <span class="hint-trigger" tabindex="0">i
+                        <span class="hint-popover">Indica cuántas unidades base equivale 1 unidad de esta unidad. Ejemplos: 1 Kg = 1000 g, 1 Litro = 1000 mL, 1 docena = 12 unidades.</span>
+                      </span>
+                    </span>
+                    <input name="factor_conversion_base" id="unit-factor" type="number" step="0.0001" min="0.0001" required />
+                  </label>
+                  <details class="advanced-panel span-2">
+                    <summary>Opciones avanzadas</summary>
+                    <div class="advanced-panel-body">
+                      <label>
+                        <span class="label-row">
+                          <span>Precisión</span>
+                          <span class="hint-trigger" tabindex="0">i
+                            <span class="hint-popover">Número de decimales permitidos al convertir hacia esta unidad.</span>
+                          </span>
+                        </span>
+                        <input name="precision" id="unit-precision" type="number" min="0" max="6" value="3" required />
+                      </label>
+                      <label>
+                        <span class="label-row">
+                          <span>Redondeo</span>
+                          <span class="hint-trigger" tabindex="0">i
+                            <span class="hint-popover">Define cómo se redondea el valor convertido al llegar a esta unidad.</span>
+                          </span>
+                        </span>
+                        <select name="rounding_type" required>
+                          <option value="round">Round</option>
+                          <option value="ceil">Ceil</option>
+                          <option value="floor">Floor</option>
+                        </select>
+                      </label>
+                      <label class="checkbox-field checkbox-field-inline">
+                        <span class="label-row">
+                          <span>Activa</span>
+                          <span class="hint-trigger" tabindex="0">i
+                            <span class="hint-popover">Permite dejar la unidad disponible para uso operativo.</span>
+                          </span>
+                        </span>
+                        <input name="active" type="checkbox" checked />
+                      </label>
+                    </div>
+                  </details>
+                  <div class="examples-card span-2">
+                    <strong>Ejemplos rápidos</strong>
+                    <span>1 Kg = 1000 g</span>
+                    <span>1 Litro = 1000 mL</span>
+                    <span>1 docena = 12 unidades</span>
+                  </div>
+                  <button type="submit">Crear unidad</button>
+                </form>
+              </article>
+
+              <article class="card units-hierarchy-card">
+                <div class="section-heading">
+                  <div>
+                    <h3>Jerarquía por categoría</h3>
+                    <p class="section-copy">Visualiza cómo se organiza cada categoría alrededor de su unidad base y sus derivadas.</p>
+                  </div>
+                </div>
+                <div id="units-hierarchy" class="hierarchy-list"></div>
+              </article>
+            </div>
+          </div>
+
+          <article class="card units-table-card"> 
+            <div class="section-heading">
+              <div>
+                <h3>Unidades registradas</h3>
+                <p class="section-copy">Consulta, filtra y administra el catálogo sin perder de vista qué unidades son base.</p>
+              </div>
+            </div>
+            <div class="toolbar">
+              <label class="filter-field">
+                <span>Buscar</span>
+                <input id="units-search" class="filter-control" placeholder="Buscar por nombre o símbolo" />
+              </label>
+              <label class="filter-field">
+                <span>Categoría</span>
+                <select id="units-filter-type" class="filter-control">
+                  <option value="all">Todas</option>
+                </select>
+              </label>
+              <label class="filter-field">
+                <span>Base</span>
+                <select id="units-filter-base" class="filter-control">
+                  <option value="all">Todos</option>
+                  <option value="yes">Sí</option>
+                  <option value="no">No</option>
+                </select>
+              </label>
+              <label class="filter-field">
+                <span>Activa</span>
+                <select id="units-filter-active" class="filter-control">
+                  <option value="all">Todos</option>
+                  <option value="yes">Sí</option>
+                  <option value="no">No</option>
+                </select>
+              </label>
+            </div>
+            <div id="units-empty" class="empty hidden">Aún no hay unidades creadas.</div>
+            <div id="units-groups" class="units-groups"></div>
+          </article>
+        </section>
+
+        <section id="view-config-presentaciones" class="view hidden">
+          <article class="card">
+            <h3>Presentaciones</h3>
+            <form id="presentation-form" class="form grid-form">
+              <label>
+                Nombre
+                <input name="name" placeholder="Bulto 25 Kg" required />
+              </label>
+              <label>
+                Cantidad unitaria
+                <input name="unit_quantity" type="number" step="0.01" min="0.01" required />
+              </label>
+              <label>
+                Unidad asociada
+                <select name="unit_id" id="presentation-unit" required></select>
+              </label>
+              <button type="submit">Crear presentación</button>
+            </form>
+            <div id="presentations-empty" class="empty hidden">Aún no hay presentaciones creadas.</div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Nombre</th>
+                  <th>Cantidad unitaria</th>
+                  <th>Unidad</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="presentations-body"></tbody>
+            </table>
+          </article>
+        </section>
+
+        <section id="view-config-familias" class="view hidden">
+          <article class="card">
+            <h3>Familias</h3>
+            <form id="family-form" class="form compact-form">
+              <input type="hidden" name="family_id" />
+              <label>
+                Nombre
+                <input name="name" placeholder="Harina de trigo" required />
+              </label>
+              <div class="button-row">
+                <button type="submit">Guardar familia</button>
+                <button type="button" id="family-cancel" class="secondary hidden">Cancelar</button>
+              </div>
+            </form>
+            <div id="families-empty" class="empty hidden">Aún no hay familias creadas.</div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Nombre</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="families-body"></tbody>
+            </table>
+          </article>
+        </section>
+
+        <section id="view-productos" class="view hidden">
+          <article class="card">
+            <h3>Creación de productos</h3>
+            <form id="product-form" class="form grid-form">
+              <label>
+                <span class="label-row">
+                  <span>Nombre</span>
+                  <span class="hint-trigger" tabindex="0">i
+                    <span class="hint-popover">Ingresa el nombre comercial o identificador principal del producto.</span>
+                  </span>
+                </span>
+                <input name="name" placeholder="Harina Premium" required />
+              </label>
+
+              <label>
+                <span class="label-row">
+                  <span>Marca</span>
+                  <span class="hint-trigger" tabindex="0">i
+                    <span class="hint-popover">Ingresa la marca del producto. Útil para diferenciar productos equivalentes.</span>
+                  </span>
+                </span>
+                <input name="brand" placeholder="Marca A" required />
+              </label>
+
+              <label>
+                <span class="label-row">
+                  <span>Fecha de vencimiento</span>
+                  <span class="hint-trigger" tabindex="0">i
+                    <span class="hint-popover">Registra la fecha de vencimiento solo si aplica para este producto.</span>
+                  </span>
+                </span>
+                <input name="expiration_date" type="date" />
+              </label>
+
+              <label>
+                <span class="label-row">
+                  <span>Presentación</span>
+                  <span class="hint-trigger" tabindex="0">i
+                    <span class="hint-popover">Selecciona la forma en que compras o registras este producto, por ejemplo: Bulto 25 Kg. <a href="#/config/presentaciones">Ir a Configuración &gt; Presentaciones</a></span>
+                  </span>
+                </span>
+                <select name="presentation_id" id="product-presentation" required></select>
+              </label>
+
+              <label>
+                <span class="label-row">
+                  <span>Cantidad</span>
+                  <span class="hint-trigger" tabindex="0">i
+                    <span class="hint-popover">Ingresa cuántas unidades de esta presentación vas a registrar en inventario.</span>
+                  </span>
+                </span>
+                <input name="quantity" type="number" step="0.01" min="0.01" required />
+              </label>
+
+              <label>
+                <span class="label-row">
+                  <span>Familia</span>
+                  <span class="hint-trigger" tabindex="0">i
+                    <span class="hint-popover">Selecciona la familia a la que pertenece este producto para agrupar equivalentes. <a href="#/config/familias">Ir a Configuración &gt; Familias</a></span>
+                  </span>
+                </span>
+                <select name="family_id" id="product-family" required></select>
+              </label>
+
+              <button type="submit">Crear producto</button>
+            </form>
+
+            <div id="products-empty" class="empty hidden">
+              Aún no hay productos. Crea el primero.
+            </div>
+
+            <table>
+              <thead>
+                <tr>
+                  <th>Nombre</th>
+                  <th>Marca</th>
+                  <th>Familia</th>
+                  <th>Presentación</th>
+                  <th>Cantidad</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="products-body"></tbody>
+            </table>
+          </article>
+        </section>
+
+        <section id="view-inventario" class="view hidden">
+          <div class="inventory-layout">
+            <article class="card">
+              <div class="section-heading">
+                <div>
+                  <h3>Registrar ingreso</h3>
+                  <p class="section-copy">Registra entradas por presentación y convierte automáticamente al stock en unidad base.</p>
+                </div>
+              </div>
+              <form id="receipt-form" class="form compact-form">
+                <label>
+                  Producto
+                  <select name="product_id" id="receipt-product" required></select>
+                </label>
+                <label>
+                  Cantidad de presentaciones
+                  <input name="quantity" type="number" step="0.01" min="0.01" required />
+                </label>
+                <label>
+                  Precio unitario
+                  <input name="unit_cost" id="receipt-unit-cost" type="number" step="0.01" min="0" required />
+                </label>
+                <label>
+                  Costo total
+                  <input id="receipt-total-cost" type="text" readonly value="0.00" />
+                </label>
+                <label>
+                  Motivo
+                  <input name="reason" placeholder="Ingreso inicial, compra, ajuste de apertura" />
+                </label>
+                <button type="submit">Registrar ingreso</button>
+              </form>
+            </article>
+
+            <article class="card">
+              <div class="section-heading">
+                <div>
+                  <h3>Ajuste manual</h3>
+                  <p class="section-copy">Corrige inventario con trazabilidad y validación contra la unidad base del producto.</p>
+                </div>
+              </div>
+              <form id="adjustment-form" class="form compact-form">
+                <label>
+                  Producto
+                  <select name="product_id" id="adjustment-product" required></select>
+                </label>
+                <label>
+                  Tipo de ajuste
+                  <select name="movement_type" required>
+                    <option value="AJUSTE_POSITIVO">Ajuste positivo</option>
+                    <option value="AJUSTE_NEGATIVO">Ajuste negativo</option>
+                  </select>
+                </label>
+                <label>
+                  Unidad
+                  <select name="unit_id" id="adjustment-unit" required></select>
+                </label>
+                <label>
+                  Cantidad
+                  <input name="quantity" type="number" step="0.01" min="0.01" required />
+                </label>
+                <label>
+                  Motivo
+                  <input name="reason" placeholder="Conteo físico, corrección operativa" required />
+                </label>
+                <button type="submit">Registrar ajuste</button>
+              </form>
+            </article>
+          </div>
+
+          <article class="card">
+            <div class="section-heading">
+              <div>
+                <h3>Stock actual</h3>
+                <p class="section-copy">Visualiza el inventario consolidado en unidad base y su equivalente sobre la presentación del producto.</p>
+              </div>
+            </div>
+            <div id="inventory-stock-empty" class="empty hidden">Aún no hay stock registrado.</div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Producto</th>
+                  <th>Familia</th>
+                  <th>Stock base</th>
+                  <th>Equivalencia</th>
+                </tr>
+              </thead>
+              <tbody id="inventory-stock-body"></tbody>
+            </table>
+          </article>
+
+          <article class="card">
+            <div class="section-heading">
+              <div>
+                <h3>Historial de movimientos</h3>
+                <p class="section-copy">Consulta ingresos y ajustes con rango de fechas para revisar el detalle operativo.</p>
+              </div>
+            </div>
+            <div class="toolbar inventory-toolbar">
+              <label class="filter-field">
+                <span>Producto</span>
+                <select id="movements-filter-product" class="filter-control">
+                  <option value="">Todos</option>
+                </select>
+              </label>
+              <label class="filter-field">
+                <span>Desde</span>
+                <input id="movements-filter-from" class="filter-control" type="date" />
+              </label>
+              <label class="filter-field">
+                <span>Hasta</span>
+                <input id="movements-filter-to" class="filter-control" type="date" />
+              </label>
+              <div class="filter-actions">
+                <button type="button" id="movements-filter-apply" class="secondary">Aplicar filtros</button>
+              </div>
+            </div>
+            <div id="inventory-movements-empty" class="empty hidden">Aún no hay movimientos registrados.</div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Fecha</th>
+                  <th>Producto</th>
+                  <th>Tipo</th>
+                  <th>Cantidad</th>
+                  <th>Base</th>
+                  <th>Costo total</th>
+                  <th>Motivo</th>
+                </tr>
+              </thead>
+              <tbody id="inventory-movements-body"></tbody>
+            </table>
+          </article>
+        </section>
+      </main>
+    </div>
+    <script src="/static/app.js"></script>
+  </body>
+  </html>
+
+
